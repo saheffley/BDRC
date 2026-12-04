@@ -2,6 +2,7 @@ library(tidyverse)
 library(shiny)
 library(leaflet)
 library(readxl)
+library(bslib)
 
 runners <- read_excel("data/rundata2026.xlsx")
 
