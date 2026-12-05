@@ -26,21 +26,21 @@ races <- race_distances %>%
     .groups = "drop"
   )
 
-leaflet(races) %>%
-  addTiles() %>%
-  addCircleMarkers(
-    lng = ~long,
-    lat = ~lat,
-    radius = ~5 + 3 * sqrt(n_entries),
-    popup = ~paste0(
+race_locations <- races %>%
+  arrange(date) %>%
+  group_by(lat, long, city, state, country) %>%
+  summarise(
+    n_races = n(),
+    n_entries = sum(n_entries),
+    location_details = paste0(
       "<b>", race, "</b><br>",
-      format(date, "%B %d, %Y"), "<br><br>",
-      race_details
+      format(date, "%B %d, %Y"), "<br>",
+      race_details,
+      collapse = "<hr>"
     ),
-    clusterOptions = markerClusterOptions(
-      spiderfyOnMaxZoom = TRUE
-    )
+    .groups = "drop"
   )
+
 
 ui <- page_fillable(
   title = "BDRC Race Dashboard",
@@ -52,19 +52,20 @@ server <- function(input, output, session) {
   
   output$race_map <- renderLeaflet({
     
-    leaflet(races) %>%
+    leaflet(race_locations) %>%
       addTiles() %>%
       addCircleMarkers(
         lng = ~long,
         lat = ~lat,
         radius = ~5 + 3 * sqrt(n_entries),
         popup = ~paste0(
-          "<b>", race, "</b><br>",
-          city, ", ", state, "<br><br>",
-          race_details
+          "<b>", city, ", ", state, "</b><br>",
+          n_races, " race(s)<hr>",
+          location_details
         ),
-        clusterOptions = markerClusterOptions(
-          spiderfyOnMaxZoom = TRUE
+        popupOptions = popupOptions(
+          maxHeight = 300,
+          maxWidth = 300
         )
       )
   })
