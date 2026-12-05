@@ -50,6 +50,7 @@ race_locations <- races %>%
 
 ui <- page_sidebar(
   title = "BDRC Race Dashboard",
+  fillable_mobile = TRUE,
   
   theme = bs_theme(
     bg = "#111111",
