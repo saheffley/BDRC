@@ -4379,8 +4379,11 @@
     }
   },
   "files": {
+    ".Renviron": {
+      "checksum": "33206400bdd7b12bd7f171db91ad146d"
+    },
     "app.R": {
-      "checksum": "d77078a508463e00a4238a9306b800d4"
+      "checksum": "2dcd80e531ddd90ac26d0fef3ff134b5"
     },
     "bdrc-dashboard.R": {
       "checksum": "e8d0cba52c4326f8225be8a0a298b9ba"
@@ -4389,13 +4392,16 @@
       "checksum": "37df7f5e7a4cc64aeff66e7d46c03f7b"
     },
     "data/rundata2026.xlsx": {
-      "checksum": "32e4a0c17a8bf1ee1d9baa8e3587c998"
+      "checksum": "255424d9eb759e60f9125aa97b31cd9e"
     },
     "LICENSE": {
       "checksum": "1eebbc3d153c8df171d8891e9c5fc080"
     },
     "README.md": {
       "checksum": "09ffcf357bcb9aa67370582a815104c9"
+    },
+    "www/bdrc_flower_back.png": {
+      "checksum": "d58a221403c0cb226fa9efa79a8bb14f"
     }
   },
   "users": null
