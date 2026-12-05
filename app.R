@@ -4,7 +4,13 @@ library(leaflet)
 library(readxl)
 library(bslib)
 
-runners <- read_excel("data/rundata2026.xlsx")
+runners <- read_excel("data/rundata2026.xlsx") %>%
+  mutate(
+    across(
+      c(name, race, race_type, venue, city),
+      ~ str_replace_all(.x, "_", " ")
+    )
+  )
   
 race_distances <- runners %>%
   group_by(race, date, race_type, distance_km, distance_mi, city, state, country, lat, long, venue) %>%
@@ -42,15 +48,39 @@ race_locations <- races %>%
   )
 
 
-ui <- page_fillable(
+ui <- page_sidebar(
   title = "BDRC Race Dashboard",
+  
   theme = bs_theme(
     bg = "#111111",
     fg = "#FFFFFF",
     primary = "#FFC512"
   ),
   
+  sidebar = sidebar(
+    title = "BDRC By The Numbers",
+    open = "closed",
+    width = 300,
+    
+    h5("Races"),
+    h2(nrow(races)),
+    
+    h5("Runners"),
+    h2(n_distinct(runners$name)),
+    
+    h5("Countries"),
+    h2(n_distinct(runners$country)),
+    
+    h5("Total Miles Raced"),
+    h2(round(sum(runners$distance_mi, na.rm = TRUE)))
+  ),
+  
   tags$style(HTML("
+                  .bdrc-map{
+                  position: relative;
+                  height: 100%;
+                  }
+                  
                   .bdrc-logo {
                   position: absolute;
                   top: 20px;
@@ -61,12 +91,15 @@ ui <- page_fillable(
                   }
                   ")),
   
+  div(class = "bdrc-map",
+  
   tags$img(
     src = "bdrc_flower_back.png",
     class = "bdrc-logo",
     width = "150px"
   ),
   leafletOutput("race_map", height = "100%")
+)
 )
 
 server <- function(input, output, session) {
