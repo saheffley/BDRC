@@ -7,15 +7,15 @@ library(bslib)
 runners <- read_excel("data/rundata2026.xlsx")
   
 race_distances <- runners %>%
-  group_by(race, date, race_type, distance_km, distance_mi, city, state, country, lat, long) %>%
+  group_by(race, date, race_type, distance_km, distance_mi, city, state, country, lat, long, venue) %>%
   summarise(
     n_runners = n_distinct(name),
-    runner_names = paste(sort(unique(name)), collapse = ", "),
+    runner_names = paste(sort(unique(name)), collapse = "<br>"),
     .groups = "drop"
   )
 
 races <- race_distances %>%
-  group_by(race, date, city, state, country, lat, long) %>%
+  group_by(race, date, city, state, country, lat, long, venue) %>%
   summarise(
     n_entries = sum(n_runners),
     race_details = paste0(
@@ -28,7 +28,7 @@ races <- race_distances %>%
 
 race_locations <- races %>%
   arrange(date) %>%
-  group_by(lat, long, city, state, country) %>%
+  group_by(lat, long, city, state, country, venue) %>%
   summarise(
     n_races = n(),
     n_entries = sum(n_entries),
@@ -59,8 +59,11 @@ server <- function(input, output, session) {
         lat = ~lat,
         radius = ~5 + 3 * sqrt(n_entries),
         popup = ~paste0(
-          "<b>", city, ", ", state, "</b><br>",
-          n_races, " race(s)<hr>",
+          "<b>",
+          ifelse(is.na(venue), "", paste0(venue, "<br>")),
+          city, ", ", state, "</b><br>",
+          n_races, ifelse(n_races == 1, " race", "races"),
+          "<hr>",
           location_details
         ),
         popupOptions = popupOptions(
