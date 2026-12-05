@@ -26,23 +26,8 @@ races <- race_distances %>%
     .groups = "drop"
   )
 
-leaflet(races) %>%
-  addTiles() %>%
-  addCircleMarkers(
-    lng = ~long,
-    lat = ~lat,
-    radius = ~5 + 3 * sqrt(n_entries),
-    popup = ~paste0(
-      "<b>", race, "</b><br>",
-      format(date, "%B %d, %Y"), "<br><br>",
-      race_details
-    ),
-    clusterOptions = markerClusterOptions(
-      spiderfyOnMaxZoom = TRUE
-    )
-  )
 
-ui <- page_fillable(
+ui <- bslib::page_fillable(
   title = "BDRC Race Dashboard",
   
   leafletOutput("race_map", height = "100%")
