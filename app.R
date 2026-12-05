@@ -44,7 +44,28 @@ race_locations <- races %>%
 
 ui <- page_fillable(
   title = "BDRC Race Dashboard",
+  theme = bs_theme(
+    bg = "#111111",
+    fg = "#FFFFFF",
+    primary = "#FFC512"
+  ),
   
+  tags$style(HTML("
+                  .bdrc-logo {
+                  position: absolute;
+                  top: 20px;
+                  left: 50%;
+                  transform: translateX(-50%);
+                  z-index: 1000;
+                  pointer-events: none;
+                  }
+                  ")),
+  
+  tags$img(
+    src = "bdrc_flower_back.png",
+    class = "bdrc-logo",
+    width = "150px"
+  ),
   leafletOutput("race_map", height = "100%")
 )
 
@@ -53,11 +74,20 @@ server <- function(input, output, session) {
   output$race_map <- renderLeaflet({
     
     leaflet(race_locations) %>%
-      addTiles() %>%
+      addTiles(
+        urlTemplate = paste0(
+          "https://basemaps.cartocdn.com/rastertiles/light_all/{z}/{x}/{y}.png?key=", Sys.getenv("CARTO_API_KEY")
+        ),
+        attribution = "&copy; OpenStreetMap contributors & copy; CARTO"
+      ) %>%
       addCircleMarkers(
         lng = ~long,
         lat = ~lat,
-        radius = ~5 + 3 * sqrt(n_entries),
+        radius = ~6 + 2 * sqrt(n_entries),
+        color = "#111111",
+        fillColor = "#FFC512",
+        fillOpacity = 0.95,
+        weight = 2,
         popup = ~paste0(
           "<b>",
           ifelse(is.na(venue), "", paste0(venue, "<br>")),
